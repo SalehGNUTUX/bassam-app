@@ -31,8 +31,8 @@ jobs:
           CODEBERG_USER: gnutux
         run: |
           if [ -z "$CODEBERG_TOKEN" ]; then
-            echo "::error::CODEBERG_TOKEN secret is missing"
-            exit 1
+            echo "::warning::CODEBERG_TOKEN غير مضبوط: تُخطّت المرآة (أضفه بـ codeberg_workflow_install.sh)"
+            exit 0
           fi
           REPO_NAME="${GITHUB_REPOSITORY##*/}"
           git remote add codeberg "https://${CODEBERG_USER}:${CODEBERG_TOKEN}@codeberg.org/${CODEBERG_USER}/${REPO_NAME}.git"
