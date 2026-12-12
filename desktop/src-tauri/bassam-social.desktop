@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Bassam
+Name[ar]=بسّام
+GenericName=Social Network
+GenericName[ar]=شبكة تواصل اجتماعي
+Comment=Free Arabic social network on the fediverse
+Comment[ar]=منصة بسّام للتواصل الاجتماعي الحرّ
+Exec={{exec}}
+Icon={{icon}}
+Terminal=false
+StartupWMClass=bassam-social
+Categories=Network;InstantMessaging;
+Keywords=bassam;social;fediverse;بسام;تواصل;اجتماعي;

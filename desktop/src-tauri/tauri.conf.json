@@ -15,7 +15,11 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["deb", "rpm", "appimage"],
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage"
+    ],
     "category": "SocialNetworking",
     "publisher": "SalehGNUTUX",
     "homepage": "https://bassam.social",
@@ -30,10 +34,14 @@
     ],
     "linux": {
       "deb": {
-        "depends": []
+        "depends": [],
+        "desktopTemplate": "bassam-social.desktop"
       },
       "appimage": {
         "bundleMediaFramework": false
+      },
+      "rpm": {
+        "desktopTemplate": "bassam-social.desktop"
       }
     }
   }
