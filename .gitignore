@@ -1,0 +1,6 @@
+/out/
+/dist/
+*.keystore
+*.jks
+keystore.properties
+signing-key-info.txt

@@ -1,0 +1,78 @@
+plugins {
+    id 'com.android.application'
+}
+
+// الإصدار يُقرأ من ملف VERSION في جذر المستودع، وهو المصدر الوحيد لرقم الإصدار
+def appVersion = rootProject.file('../VERSION').text.trim()
+def (vMajor, vMinor, vPatch) = appVersion.tokenize('.').collect { it.toInteger() }
+
+// مفتاح التوقيع: من keystore.properties (مستبعد من git) أو من متغيّرات البيئة في CI.
+// لا يوضع المفتاح ولا كلمات مروره في المستودع أبداً.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) keystorePropsFile.withReader('UTF-8') { keystoreProps.load(it) }  // UTF-8: المسارات العربية
+def signingValue = { String key, String env ->
+    def v = keystoreProps.getProperty(key)
+    return v != null ? v : System.getenv(env)
+}
+def hasSigningKey = signingValue('storeFile', 'BASSAM_KEYSTORE_FILE') != null
+
+android {
+    namespace 'social.bassam.twa'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'social.bassam.twa'
+        minSdk 24
+        targetSdk 36
+        versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        versionName appVersion
+
+        def host = 'bassam.social'
+        manifestPlaceholders = [
+            hostName       : host,
+            launchUrl      : "https://${host}/",
+            // customtabs: أي متصفّح يدعم Custom Tabs (Chrome، Firefox، Brave...)،
+            // ثم WebView إن لم يوجد أيّ منها (هواتف بلا خدمات Google).
+            fallbackType   : 'customtabs',
+        ]
+        resValue 'string', 'launchUrl', "https://${host}/"
+        resValue 'string', 'providerAuthority', 'social.bassam.twa.fileprovider'
+    }
+
+    signingConfigs {
+        if (hasSigningKey) {
+            release {
+                storeFile file(signingValue('storeFile', 'BASSAM_KEYSTORE_FILE'))
+                storePassword signingValue('storePassword', 'BASSAM_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'BASSAM_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'BASSAM_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (hasSigningKey) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // اسم ملف الإخراج: bassam-social-<الإصدار>.apk
+    applicationVariants.configureEach { variant ->
+        variant.outputs.configureEach {
+            outputFileName = "bassam-social-${variant.versionName}${variant.buildType.name == 'release' ? '' : '-' + variant.buildType.name}.apk"
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

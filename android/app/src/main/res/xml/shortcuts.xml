@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="home" android:enabled="true"
+        android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcutHome">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="social.bassam.twa"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://bassam.social/home" />
+    </shortcut>
+    <shortcut android:shortcutId="notifications" android:enabled="true"
+        android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcutNotifications">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="social.bassam.twa"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://bassam.social/notifications" />
+    </shortcut>
+    <shortcut android:shortcutId="messages" android:enabled="true"
+        android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcutMessages">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="social.bassam.twa"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://bassam.social/messages" />
+    </shortcut>
+</shortcuts>

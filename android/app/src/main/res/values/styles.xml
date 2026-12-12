@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Bassam" parent="android:Theme.DeviceDefault.Light.NoActionBar" />
+    <!-- شفّاف كي لا تظهر شاشة فارغة قبل شاشة البداية -->
+    <style name="Theme.Bassam.Launcher" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>

@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "social.bassam.twa",
+    "sha256_cert_fingerprints": ["FE:10:F8:78:87:4C:8C:56:1F:03:A9:14:40:9B:37:F1:C7:AE:80:E8:C3:05:F1:35:5D:9F:09:F9:21:AB:A8:5C"]
+  }
+}]

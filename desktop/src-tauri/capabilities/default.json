@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "لا صلاحيات لصفحة الموقع: الموقع البعيد لا يصل إلى أي أمر من أوامر التطبيق أو النظام.",
+  "windows": [],
+  "permissions": []
+}

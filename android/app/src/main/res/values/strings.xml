@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">بسّام</string>
+    <string name="launcherName">بسّام</string>
+    <string name="shortcutHome">الرئيسية</string>
+    <string name="shortcutNotifications">الإشعارات</string>
+    <string name="shortcutMessages">الرسائل</string>
+    <!-- يربط التطبيق بالموقع؛ ويكتمل الربط حين ينشر الموقع /.well-known/assetlinks.json ببصمة مفتاح التوقيع -->
+    <string name="assetStatements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://bassam.social\"}}]</string>
+</resources>

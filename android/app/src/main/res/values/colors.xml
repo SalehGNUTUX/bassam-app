@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- من manifest الموقع: theme_color و background_color -->
+    <color name="themeColor">#6C3EDD</color>
+    <color name="themeColorDark">#3B1F8C</color>
+    <color name="navigationColor">#FFFFFF</color>
+    <color name="navigationColorDark">#121212</color>
+    <color name="backgroundColor">#FFFFFF</color>
+    <color name="iconBackground">#FFFFFF</color>
+</resources>

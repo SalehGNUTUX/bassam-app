@@ -1,0 +1,140 @@
+# يبني نسخ سطح المكتب وأندرويد وينشرها معاً في إصدار واحد.
+# يُشغَّل بدفع وسم مثل v2.0.0 (يجب أن يطابق ملف VERSION)، أو يدوياً لبناء تجريبي دون نشر.
+#
+# أسرار مطلوبة لتوقيع أندرويد (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64   محتوى ملف keystore بترميز base64
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          v="$(cat VERSION)"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "::error::الوسم $GITHUB_REF_NAME لا يطابق VERSION ($v). شغّل scripts/set-version.sh"
+            exit 1
+          fi
+          grep -q "^version = \"$v\"" desktop/src-tauri/Cargo.toml || { echo "::error::Cargo.toml لا يطابق VERSION"; exit 1; }
+          grep -q "\"version\": \"$v\"" desktop/src-tauri/tauri.conf.json || { echo "::error::tauri.conf.json لا يطابق VERSION"; exit 1; }
+
+  desktop:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04       # x86_64 — ubuntu 22.04 لتعمل الحزم على التوزيعات الأقدم أيضاً
+            arch: x86_64
+          - runner: ubuntu-22.04-arm   # aarch64 (Raspberry Pi 4/5، Pinebook، ...)
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev patchelf file
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@2 build
+      - name: Collect packages
+        run: |
+          mkdir -p out
+          B=desktop/src-tauri/target/release/bundle
+          cp $B/deb/*.deb $B/rpm/*.rpm $B/appimage/*.AppImage out/
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 غير موجود: لا يُنشر APK غير موقّع"
+              exit 1
+            fi
+            echo "::warning::لا مفتاح توقيع: سيُبنى APK غير موقّع (للتجربة فقط)"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/bassam.keystore"
+          echo "BASSAM_KEYSTORE_FILE=$RUNNER_TEMP/bassam.keystore" >> "$GITHUB_ENV"
+      - name: Build APK
+        working-directory: android
+        env:
+          BASSAM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BASSAM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BASSAM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/*.apk out/
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [version, desktop, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.version.outputs.version }}
+        run: |
+          # ملاحظات الإصدار: قسم هذا الإصدار من CHANGELOG.md (نص عادي)
+          awk -v v="$V" '$0 ~ "^## "v"( |$)" {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.txt
+          [ -s notes.txt ] || echo "بسّام $V" > notes.txt
+          gh release create "v$V" dist/* --title "بسّام $V" --notes-file notes.txt
