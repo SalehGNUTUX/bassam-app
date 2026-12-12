@@ -20,6 +20,10 @@ tauri-plugin-autostart = "2"
 tauri-plugin-window-state = "2"
 url = "2"
 
+# نفس إصدار wry كي تتوحّد الأنواع (للاتّصال بقرار التنقّل في WebKit)
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "=3.1.0", features = ["v2_40"] }
+
 [profile.release]
 codegen-units = 1
 lto = true

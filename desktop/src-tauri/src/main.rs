@@ -38,6 +38,54 @@ fn open_external(app: &AppHandle, url: &Url) {
     }
 }
 
+/// لينكس: نتّصل مباشرةً بقرار التنقّل في WebKit لأنه يميّز نقرة المستخدم على رابط من التحميل
+/// التلقائي. معالج Tauri العامّ يرى كلّ تحميل بلا تمييز، ومنها الإطارات داخل الصفحة مثل مربّع
+/// تحقّق Cloudflare، فكان يرسلها إلى المتصفّح ويكسرها.
+#[cfg(target_os = "linux")]
+mod linux_links {
+    use super::{is_internal, open_external};
+    use tauri::{AppHandle, WebviewWindow};
+    use url::Url;
+    use webkit2gtk::glib::prelude::Cast;
+    use webkit2gtk::{
+        NavigationPolicyDecision, NavigationPolicyDecisionExt, NavigationType, PolicyDecisionExt,
+        PolicyDecisionType, URIRequestExt, WebViewExt,
+    };
+
+    pub fn attach(window: &WebviewWindow, app: AppHandle) {
+        let _ = window.with_webview(move |wv| {
+            wv.inner().connect_decide_policy(move |_view, decision, kind| {
+                if kind != PolicyDecisionType::NavigationAction {
+                    return false;
+                }
+                let Some(nav) = decision
+                    .downcast_ref::<NavigationPolicyDecision>()
+                    .and_then(|d| d.navigation_action())
+                else {
+                    return false;
+                };
+                let Some(url) = nav
+                    .request()
+                    .and_then(|r| r.uri())
+                    .and_then(|u| Url::parse(&u).ok())
+                else {
+                    return false;
+                };
+                // نقرة المستخدم على رابط خارجي: إلى المتصفّح. ما سوى ذلك يُترك لـ WebKit.
+                if !is_internal(&url)
+                    && nav.navigation_type() == NavigationType::LinkClicked
+                    && nav.is_user_gesture()
+                {
+                    open_external(&app, &url);
+                    decision.ignore();
+                    return true;
+                }
+                false
+            });
+        });
+    }
+}
+
 fn show_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window(MAIN) {
         let _ = w.show();
@@ -101,9 +149,8 @@ fn main() {
             // --hidden: عند التشغيل التلقائي مع بدء النظام يبدأ التطبيق في شريط النظام دون نافذة
             let hidden = std::env::args().any(|a| a == "--hidden");
 
-            let nav_handle = handle.clone();
             let popup_handle = handle.clone();
-            WebviewWindowBuilder::new(
+            let builder = WebviewWindowBuilder::new(
                 app,
                 MAIN,
                 WebviewUrl::External(HOME_URL.parse().expect("valid home url")),
@@ -121,14 +168,6 @@ fn main() {
                 PermissionKind::Microphone | PermissionKind::Camera => PermissionResponse::Default,
                 _ => PermissionResponse::Deny,
             })
-            .on_navigation(move |url| {
-                if is_internal(url) {
-                    true
-                } else {
-                    open_external(&nav_handle, url);
-                    false
-                }
-            })
             // الروابط التي تطلب نافذة جديدة (target=_blank): الداخلية تُفتح في النافذة نفسها
             // والخارجية في المتصفّح. لا تُنشأ نوافذ إضافية أبداً.
             .on_new_window(move |url, _features| {
@@ -140,8 +179,26 @@ fn main() {
                     open_external(&popup_handle, &url);
                 }
                 NewWindowResponse::Deny
-            })
-            .build()?;
+            });
+
+            // الأنظمة الأخرى: لا يعرف المعالج العامّ إطاراً من صفحة، فيُسمح بخدمة التحقّق (Cloudflare) صراحةً
+            #[cfg(not(target_os = "linux"))]
+            let builder = {
+                let nav_handle = handle.clone();
+                builder.on_navigation(move |url| {
+                    if is_internal(url) || url.host_str() == Some("challenges.cloudflare.com") {
+                        true
+                    } else {
+                        open_external(&nav_handle, url);
+                        false
+                    }
+                })
+            };
+
+            let window = builder.build()?;
+
+            #[cfg(target_os = "linux")]
+            linux_links::attach(&window, handle.clone());
 
             // قائمة شريط النظام
             let autostart_on = handle.autolaunch().is_enabled().unwrap_or(false);
