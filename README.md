@@ -14,12 +14,14 @@ Bassam is a free Arabic social network on the fediverse. This repository holds t
 
 كلّ النسخ في [صفحة آخر إصدار](https://github.com/SalehGNUTUX/bassam-app/releases/latest):
 
-| النظام | الملف |
-|---|---|
-| ديبيان، أوبونتو، مينت | `bassam-social_*_amd64.deb` (أو `arm64`) |
-| فيدورا، أوبن سوزي | `bassam-social-*.x86_64.rpm` (أو `aarch64`) |
-| أي توزيعة لينكس | `bassam-social_*_amd64.AppImage` (أو `aarch64`) |
-| أندرويد 7 فما فوق | `bassam-social-*.apk` |
+| النظام | الملف | الحجم |
+|---|---|---|
+| ديبيان، أوبونتو، مينت | `bassam-social_*_amd64.deb` (أو `arm64`) | 2.2 م.ب |
+| فيدورا، أوبن سوزي | `bassam-social-*.x86_64.rpm` (أو `aarch64`) | 2.2 م.ب |
+| أي توزيعة لينكس | `bassam-social_*_amd64.AppImage` (أو `aarch64`) | ~77 م.ب |
+| أندرويد 7 فما فوق | `bassam-social-*.apk` | 0.6 م.ب |
+
+حزم deb وrpm صغيرة لأنها تستعمل محرّك WebKit الموجود في النظام. أمّا AppImage فيحمل المحرّك معه ليعمل على أي توزيعة.
 
 للتحقّق من سلامة الملفات: `sha256sum -c SHA256SUMS.txt`
 
@@ -83,6 +85,10 @@ git commit -am "2.0.1" && git tag v2.0.1 && git push --follow-tags
 ```
 
 يبني GitHub Actions كلّ النسخ وينشرها في إصدار واحد.
+
+## المستودعات السابقة
+
+حلّ هذا المستودع محلّ `bassam-gnu-linux` (سطح المكتب، Electron) و`bassam_android` (أندرويد). الإصدار 2.0.0 أوّل إصدار موحّد.
 
 ## الترخيص
 
