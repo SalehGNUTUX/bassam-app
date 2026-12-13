@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيق بسّام غير الرسمي | Bassam unofficial app</title>
+<meta name="description" content="تطبيق غير رسمي لمنصة بسّام للتواصل الاجتماعي الحرّ على شبكة الاتحاد — لينكس وأندرويد. Unofficial desktop & Android app for the Bassam fediverse social network.">
+<meta name="theme-color" content="#6c3edd">
+<meta property="og:title" content="تطبيق بسّام غير الرسمي — Bassam unofficial app">
+<meta property="og:description" content="منصة بسّام: تواصل اجتماعي عربي حرّ على شبكة الاتحاد. تنزيل لينكس وأندرويد.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  // يُطبَّق الوضع واللغة قبل الرسم كي لا تومض الصفحة
+  (function () {
+    // ?lang=en و ?theme=dark في الرابط تتقدّم على المحفوظ (لمشاركة رابط بلغة أو وضع محدّد)
+    var q = new URLSearchParams(location.search);
+    if (/^(ar|en)$/.test(q.get('lang') || '')) localStorage.setItem('bassam-lang', q.get('lang'));
+    if (/^(light|dark)$/.test(q.get('theme') || '')) localStorage.setItem('bassam-theme', q.get('theme'));
+    var t = localStorage.getItem('bassam-theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+    var l = localStorage.getItem('bassam-lang') ||
+      ((navigator.language || 'ar').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+      crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+/* ألوان منصة بسّام كما في واجهة bassam.social (الوضع الفاتح والداكن) */
+:root, [data-theme="light"]{
+  color-scheme: light;
+  --primary:#6c3edd; --primary-hover:#5a2fc4; --primary-rgb:108,62,221;
+  --primary-container:#7183da; --primary-soft:#ddd6fb; --on-primary:#fff;
+  --bg:#f8fafb; --wash:#f4f1fd; --surface:#ffffff; --surface-low:#f2f4f5;
+  --text:#191c1d; --muted:#3d4949; --faint:#6b7a79;
+  --border:#e1e3e4; --outline:#bcc9c8;
+  --warn-bg:#fef3c7; --warn-line:#f59e0b; --warn-text:#92400e;
+  --code-bg:#eceeef;
+}
+[data-theme="dark"]{
+  color-scheme: dark;
+  --primary:#8b5cf6; --primary-hover:#a78bfa; --primary-rgb:139,92,246;
+  --primary-container:#4c3a9e; --primary-soft:rgba(139,92,246,.16); --on-primary:#fff;
+  --bg:#0e0f15; --wash:#1c1546; --surface:#1c1d27; --surface-low:#17181f;
+  --text:#f6f5fb; --muted:#aeb0c2; --faint:#8a8ca0;
+  --border:rgba(202,200,230,.14); --outline:#3a3b48;
+  --warn-bg:#2b2310; --warn-line:#b45309; --warn-text:#fcd34d;
+  --code-bg:#131319;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Rubik","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;font-size:16.5px;transition:background .25s,color .25s}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+code,pre{font-family:ui-monospace,"Cascadia Code","DejaVu Sans Mono",monospace}
+code{font-size:.86em;background:var(--code-bg);padding:.1em .45em;border-radius:6px;direction:ltr;unicode-bidi:isolate}
+
+/* الشريط العلوي */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;font-size:1.15rem}
+.brand:hover{text-decoration:none}
+.brand img{width:36px;height:36px}
+.top nav{margin-inline-start:auto;display:flex;align-items:center;gap:20px;font-size:.95rem}
+.top nav a{color:var(--muted)}
+.top nav a:hover{color:var(--primary);text-decoration:none}
+.tools{display:flex;gap:8px;margin-inline-start:12px}
+.icon-btn{height:40px;min-width:40px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:border-color .15s,color .15s}
+.icon-btn:hover{border-color:var(--primary);color:var(--primary)}
+[data-theme="light"] .only-dark,[data-theme="dark"] .only-light{display:none}
+@media (max-width:760px){ .top nav .links{display:none} }
+
+/* البطل */
+.hero{position:relative;overflow:hidden;padding:64px 0 40px;text-align:center}
+.hero::before{content:"";position:absolute;inset:-40% -10% auto;height:520px;background:radial-gradient(closest-side,rgba(var(--primary-rgb),.22),transparent);pointer-events:none}
+.hero > *{position:relative}
+.hero .logo{width:128px;height:128px;filter:drop-shadow(0 16px 32px rgba(var(--primary-rgb),.35))}
+.hero h1{font-size:clamp(2.1rem,5vw,3.3rem);margin:.35em 0 .15em;line-height:1.25;font-weight:700}
+.hero h1 span{background:linear-gradient(90deg,var(--primary),var(--primary-container));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--primary);border-radius:99px;padding:4px 14px;font-size:.85rem;font-weight:600}
+[data-theme="dark"] .pill{color:#c4b5fd}
+.lead{font-size:1.18rem;color:var(--muted);max-width:660px;margin:.7em auto 1.6em}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 26px;border-radius:99px;font-weight:600;font-size:1rem;border:2px solid transparent;transition:transform .15s,background .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);text-decoration:none}
+.btn.primary{background:var(--primary);color:var(--on-primary);box-shadow:0 8px 22px rgba(var(--primary-rgb),.35)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.ghost{border-color:var(--primary);color:var(--primary)}
+[data-theme="dark"] .btn.ghost{color:#c4b5fd}
+
+/* تنبيه غير رسمي */
+.notice{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text);border-radius:16px;padding:16px 20px;display:flex;gap:14px;align-items:flex-start}
+.notice i{font-size:1.4rem;margin-top:.2em}
+.notice a{color:inherit;text-decoration:underline}
+.notice b{display:block;margin-bottom:2px}
+
+section{padding:56px 0}
+.sec-title{display:flex;align-items:center;gap:12px;margin:0 0 .3em;font-size:1.8rem;font-weight:700}
+.sec-title i{color:var(--primary);font-size:1.3rem;width:46px;height:46px;border-radius:14px;background:var(--primary-soft);display:inline-flex;align-items:center;justify-content:center}
+.sub{color:var(--muted);margin:0 0 1.8em;max-width:760px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:rgba(var(--primary-rgb),.5)}
+.card > i{font-size:1.5rem;color:var(--primary);margin-bottom:8px}
+.card h3{margin:.2em 0 .35em;font-size:1.1rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.alt{background:var(--wash)}
+
+/* HybridSocial */
+.hs{display:grid;gap:22px;grid-template-columns:1.35fr 1fr}
+@media (max-width:860px){ .hs{grid-template-columns:1fr} }
+.feat{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.feat li{display:flex;gap:12px;align-items:flex-start;color:var(--muted)}
+.feat li i{color:var(--primary);margin-top:.35em;width:20px;text-align:center}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.stack span{background:var(--primary-soft);color:var(--text);border-radius:10px;padding:3px 11px;font-size:.85rem;direction:ltr}
+
+/* التنزيل */
+.dl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ver{background:var(--primary);color:var(--on-primary);border-radius:99px;padding:2px 12px;font-size:.88rem;font-weight:600;direction:ltr}
+.platforms{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.plat{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:24px}
+.plat.suggested{border:2px solid var(--primary);box-shadow:0 12px 34px rgba(var(--primary-rgb),.16)}
+.plat h3{margin:0 0 .2em;display:flex;align-items:center;gap:10px;font-size:1.3rem}
+.plat h3 i{color:var(--primary);font-size:1.6rem}
+.plat .badge{margin-inline-start:auto;font-size:.75rem;font-weight:600;background:var(--primary);color:var(--on-primary);border-radius:99px;padding:2px 10px;display:none}
+.plat.suggested .badge{display:inline-block}
+.hint{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+.files{display:flex;flex-direction:column;gap:8px}
+.file{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface-low);color:var(--text);transition:border-color .15s,background .15s}
+.file:hover{border-color:var(--primary);background:var(--primary-soft);text-decoration:none}
+.file > i:first-child{font-size:1.25rem;color:var(--primary);width:24px;text-align:center}
+.file .name{font-weight:500;flex:1}
+.file .name small{color:var(--faint);font-weight:400}
+.file .meta{font-size:.8rem;color:var(--faint);direction:ltr;white-space:nowrap}
+.file .dl{color:var(--primary)}
+.group-label{font-size:.82rem;color:var(--faint);margin:10px 2px 2px;display:flex;align-items:center;gap:6px}
+.howto{margin-top:14px;font-size:.9rem;color:var(--muted)}
+.howto pre{direction:ltr;text-align:left;background:var(--code-bg);color:var(--text);padding:12px 14px;border-radius:12px;overflow-x:auto;margin:.5em 0;font-size:.84rem;line-height:1.6}
+.howto p{margin:.5em 0;display:flex;gap:8px}
+.howto p i{color:var(--primary);margin-top:.35em}
+.small{font-size:.9rem;color:var(--muted)}
+
+footer{border-top:1px solid var(--border);padding:32px 0 44px;color:var(--muted);font-size:.92rem}
+footer .row{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer .links{display:flex;gap:16px}
+footer .links a{color:var(--muted)}
+footer .links a:hover{color:var(--primary)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.png" alt=""><span data-i18n="brand">بسّام</span></a>
+    <nav>
+      <span class="links" style="display:contents">
+        <a href="#about" data-i18n="nav.about">عن بسّام</a>
+        <a href="#hybridsocial">HybridSocial</a>
+        <a href="#download" data-i18n="nav.download">التنزيل</a>
+      </span>
+      <div class="tools">
+        <button class="icon-btn" id="lang-btn" type="button" title="English / العربية">
+          <i class="fa-solid fa-language"></i><span id="lang-label">EN</span>
+        </button>
+        <button class="icon-btn" id="theme-btn" type="button" data-i18n-title="theme" title="الوضع الفاتح / الداكن">
+          <i class="fa-solid fa-moon only-light"></i><i class="fa-solid fa-sun only-dark"></i>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <img class="logo" src="logo.png" alt="Bassam">
+    <h1 data-i18n="hero.title">منصّة <span>بسّام</span></h1>
+    <span class="pill"><i class="fa-solid fa-circle-info"></i><span data-i18n="hero.pill">تطبيق غير رسمي</span></span>
+    <p class="lead" data-i18n="hero.lead">تواصل اجتماعي عربي حرّ على شبكة الاتحاد العالمية (Fediverse). صُنع من أجل الحريّة.</p>
+    <div class="btns">
+      <a class="btn primary" href="#download"><i class="fa-solid fa-download"></i><span data-i18n="hero.dl">تنزيل التطبيق</span></a>
+      <a class="btn ghost" href="https://bassam.social" rel="noopener"><i class="fa-solid fa-globe"></i><span data-i18n="hero.web">افتح بسّام في المتصفّح</span></a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="notice" role="note">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div data-i18n="notice">
+        <b>تنبيه: هذا تطبيق غير رسمي.</b>
+        تطبيقات سطح المكتب وأندرويد في هذه الصفحة يطوّرها <a href="https://github.com/SalehGNUTUX">SalehGNUTUX</a> بشكل مستقل،
+        وليست صادرة عن مشروع <a href="https://github.com/qfiber/hybridsocial">HybridSocial</a> ولا عن مطوّريه.
+        التطبيق نافذة إلى موقع <a href="https://bassam.social">bassam.social</a> فقط: حسابك ومنشوراتك وبياناتك كلّها على الخادم، لا في التطبيق.
+      </div>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <h2 class="sec-title"><i class="fa-solid fa-comments"></i><span data-i18n="about.title">ما هي منصّة بسّام؟</span></h2>
+      <p class="sub" data-i18n="about.sub">بسّام شبكة تواصل اجتماعي عربية حرّة، وجزء من شبكة الاتحاد العالمية: آلاف الخوادم المستقلّة التي تتواصل فيما بينها بمعيار ActivityPub المفتوح.</p>
+      <div class="grid">
+        <div class="card"><i class="fa-solid fa-tower-broadcast"></i><h3 data-i18n="about.c1.t">متّصلة بالعالم</h3><p data-i18n="about.c1.p">تابع وحاور مستخدمي Mastodon وPleroma وMisskey وغيرها من حسابك في بسّام، كأنها شبكة واحدة.</p></div>
+        <div class="card"><i class="fa-solid fa-dove"></i><h3 data-i18n="about.c2.t">بلا شركة تتحكّم بك</h3><p data-i18n="about.c2.p">لا إعلانات موجّهة ولا بيع لبياناتك. منصّة يديرها مجتمعها على برمجيات حرّة.</p></div>
+        <div class="card"><i class="fa-solid fa-people-group"></i><h3 data-i18n="about.c3.t">كلّ ما تحتاجه</h3><p data-i18n="about.c3.p">منشورات بالوسائط والاستطلاعات، وسبعة أنواع من التفاعلات، ورسائل خاصّة وجماعية، ومجموعات وصفحات، ومقاطع فيديو قصيرة.</p></div>
+        <div class="card"><i class="fa-solid fa-language"></i><h3 data-i18n="about.c4.t">عربية أولاً</h3><p data-i18n="about.c4.p">واجهة تدعم العربية والكتابة من اليمين إلى اليسار، ومجتمع عربي يتحدّث لغتك.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hybridsocial" class="alt">
+    <div class="wrap">
+      <h2 class="sec-title"><i class="fa-solid fa-server"></i><span data-i18n="hs.title">مبنيّة على HybridSocial</span></h2>
+      <p class="sub" data-i18n="hs.sub"><a href="https://github.com/qfiber/hybridsocial"><b>HybridSocial</b></a> منصّة تواصل اجتماعي لامركزية وحرّة، مرخّصة بـ AGPL-3.0، تشغّل خادم بسّام. صُمّمت للمجتمعات والمؤسّسات والأفراد الذين يريدون التحكّم في تجربتهم الاجتماعية.</p>
+      <div class="hs">
+        <div class="card">
+          <ul class="feat">
+            <li><i class="fa-solid fa-globe"></i><span data-i18n="hs.f1">اتحاد كامل مع Mastodon وPleroma وAkkoma وMisskey وغيرها.</span></li>
+            <li><i class="fa-solid fa-people-group"></i><span data-i18n="hs.f2">مجموعات عامّة وخاصّة، وصفحات للمؤسّسات، وقوائم ومحفوظات ومنشورات مجدولة.</span></li>
+            <li><i class="fa-solid fa-layer-group"></i><span data-i18n="hs.f3">خلاصة زمنية وخلاصة «لك»، وبحث كامل، ووسوم رائجة.</span></li>
+            <li><i class="fa-solid fa-user-shield"></i><span data-i18n="hs.f4">أمان: مصادقة ثنائية، ومفاتيح أمان، وصلاحيات دقيقة للمشرفين، وحماية من الإغراق.</span></li>
+            <li><i class="fa-solid fa-key"></i><span data-i18n="hs.f5">نقل الحساب بين الخوادم، وتصدير البيانات كاملة.</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><i class="fa-solid fa-code" style="color:var(--primary)"></i> <span data-i18n="hs.tech">التقنيات</span></h3>
+          <div class="stack"><span>Elixir / Phoenix</span><span>SvelteKit</span><span>PostgreSQL</span><span>Valkey</span><span>OpenSearch</span><span>NATS</span><span>ActivityPub</span></div>
+          <p class="small" style="margin-top:16px"><i class="fa-brands fa-github"></i> <span data-i18n="hs.upstream">المشروع الأصلي:</span> <a href="https://github.com/qfiber/hybridsocial" dir="ltr">qfiber/hybridsocial</a></p>
+          <p class="small" data-i18n="hs.tm">HybridSocial وشعاره ملك لأصحابه. هذه الصفحة تعرّف به فقط، ولا تمثّله.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="dl-head">
+        <h2 class="sec-title"><i class="fa-solid fa-download"></i><span data-i18n="dl.title">التنزيل</span></h2>
+        <span class="ver" id="ver">latest</span>
+      </div>
+      <p class="sub" data-i18n="dl.sub">مجاني وحرّ. لا يطلب أي صلاحية على جهازك، والروابط خارج بسّام تُفتح في متصفّحك.</p>
+
+      <div class="platforms">
+        <div class="plat" id="plat-linux">
+          <h3><i class="fa-brands fa-linux"></i><span data-i18n="dl.linux">لينكس</span><span class="badge" data-i18n="dl.suggested">مقترح لجهازك</span></h3>
+          <p class="hint" data-i18n="dl.linux.hint">اختر حزمة توزيعتك. x86_64 لأغلب الحواسيب، وARM64 لأجهزة Raspberry Pi 4/5 وما شابهها.</p>
+          <div class="files">
+            <div class="group-label"><i class="fa-solid fa-microchip"></i> x86_64</div>
+            <a class="file" data-asset="_amd64\.deb$"><i class="fa-brands fa-debian"></i><span class="name"><span data-i18n="dl.deb">ديبيان / أوبونتو / مينت</span> <small>.deb</small></span><span class="meta"></span><i class="fa-solid fa-download dl"></i></a>
+            <a class="file" data-asset="\.x86_64\.rpm$"><i class="fa-brands fa-fedora"></i><span class="name"><span data-i18n="dl.rpm">فيدورا / أوبن سوزي</span> <small>.rpm</small></span><span class="meta"></span><i class="fa-solid fa-download dl"></i></a>
+            <a class="file" data-asset="_amd64\.AppImage$"><i class="fa-solid fa-box"></i><span class="name"><span data-i18n="dl.appimage">أي توزيعة</span> <small>AppImage</small></span><span class="meta"></span><i class="fa-solid fa-download dl"></i></a>
+            <div class="group-label"><i class="fa-solid fa-microchip"></i> ARM64</div>
+            <a class="file" data-asset="_arm64\.deb$"><i class="fa-brands fa-debian"></i><span class="name"><span data-i18n="dl.deb2">ديبيان / أوبونتو</span> <small>.deb</small></span><span class="meta"></span><i class="fa-solid fa-download dl"></i></a>
+            <a class="file" data-asset="\.aarch64\.rpm$"><i class="fa-brands fa-fedora"></i><span class="name"><span data-i18n="dl.rpm2">فيدورا</span> <small>.rpm</small></span><span class="meta"></span><i class="fa-solid fa-download dl"></i></a>
+            <a class="file" data-asset="_aarch64\.AppImage$"><i class="fa-solid fa-box"></i><span class="name"><span data-i18n="dl.appimage">أي توزيعة</span> <small>AppImage</small></span><span class="meta"></span><i class="fa-solid fa-download dl"></i></a>
+          </div>
+          <div class="howto">
+            <p><i class="fa-solid fa-terminal"></i><span data-i18n="dl.cmd">التثبيت من الطرفية في مجلد التنزيل:</span></p>
+<pre>sudo apt install ./bassam-social_*_amd64.deb     # deb
+sudo dnf install ./bassam-social-*.x86_64.rpm    # rpm
+chmod +x bassam-social_*.AppImage && ./bassam-social_*.AppImage</pre>
+            <p><i class="fa-solid fa-circle-info"></i><span data-i18n="dl.gnome">في GNOME تلزم إضافة <a href="https://extensions.gnome.org/extension/615/appindicator-support/">AppIndicator</a> لتظهر أيقونة شريط النظام.</span></p>
+          </div>
+        </div>
+
+        <div class="plat" id="plat-android">
+          <h3><i class="fa-brands fa-android"></i><span data-i18n="dl.android">أندرويد</span><span class="badge" data-i18n="dl.suggested">مقترح لجهازك</span></h3>
+          <p class="hint" data-i18n="dl.android.hint">أندرويد 7 فما فوق. يعمل مع Chrome أو Firefox أو Brave أو أي متصفّح يدعم Custom Tabs.</p>
+          <div class="files">
+            <a class="file" data-asset="\.apk$"><i class="fa-solid fa-mobile-screen"></i><span class="name"><span data-i18n="dl.apk">تطبيق بسّام</span> <small>APK</small></span><span class="meta"></span><i class="fa-solid fa-download dl"></i></a>
+          </div>
+          <div class="howto">
+            <p><i class="fa-solid fa-triangle-exclamation"></i><span data-i18n="dl.old"><b>من ثبّت النسخة القديمة 0.1:</b> احذفها أولاً ثم ثبّت الجديدة. تغيّر مفتاح التوقيع، ولن يقبل أندرويد التحديث فوقها.</span></p>
+            <p><i class="fa-solid fa-shield-halved"></i><span data-i18n="dl.unknown">قد يطلب أندرويد السماح بالتثبيت من مصادر غير معروفة للمتصفّح الذي نزّلت به الملف.</span></p>
+          </div>
+        </div>
+      </div>
+
+      <p class="small" style="margin-top:22px"><i class="fa-solid fa-circle-check" style="color:var(--primary)"></i>
+        <span data-i18n="dl.verify">للتحقّق من سلامة الملفات نزّل</span> <a data-asset="^SHA256SUMS\.txt$">SHA256SUMS.txt</a> <span data-i18n="dl.verify2">ثم نفّذ</span> <code>sha256sum -c --ignore-missing SHA256SUMS.txt</code>.
+        <a href="https://github.com/SalehGNUTUX/bassam-app/releases" data-i18n="dl.all">كلّ الإصدارات وملاحظاتها</a>.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div data-i18n="footer">
+      <b>تطبيق بسّام غير الرسمي</b>، يطوّره <a href="https://github.com/SalehGNUTUX">SalehGNUTUX</a>، والكود المصدري بترخيص MIT.<br>
+      ليس صادراً عن مشروع HybridSocial ولا عن مطوّريه. الأسماء والشعارات ملك لأصحابها.
+    </div>
+    <div class="links">
+      <a href="https://github.com/SalehGNUTUX/bassam-app" title="GitHub"><i class="fa-brands fa-github"></i> <span data-i18n="footer.src">المصدر</span></a>
+      <a href="https://bassam.social"><i class="fa-solid fa-globe"></i> bassam.social</a>
+      <a href="https://github.com/qfiber/hybridsocial"><i class="fa-solid fa-server"></i> HybridSocial</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var REPO = 'SalehGNUTUX/bassam-app';
+  var root = document.documentElement;
+
+  // ── الترجمة: النص العربي في الصفحة نفسها، والإنجليزي هنا ──
+  var EN = {
+    'brand': 'Bassam',
+    'nav.about': 'About',
+    'nav.download': 'Download',
+    'theme': 'Light / dark mode',
+    'hero.title': 'The <span>Bassam</span> network',
+    'hero.pill': 'Unofficial app',
+    'hero.lead': 'A free Arabic social network on the global fediverse. Made for freedom.',
+    'hero.dl': 'Download the app',
+    'hero.web': 'Open Bassam in the browser',
+    'notice': '<b>Note: this is an unofficial app.</b> The desktop and Android apps on this page are developed independently by <a href="https://github.com/SalehGNUTUX">SalehGNUTUX</a>. They are not made by the <a href="https://github.com/qfiber/hybridsocial">HybridSocial</a> project or its developers. The app is only a window onto <a href="https://bassam.social">bassam.social</a>: your account, posts and data all live on the server, not in the app.',
+    'about.title': 'What is Bassam?',
+    'about.sub': 'Bassam is a free Arabic social network and part of the global fediverse: thousands of independent servers that talk to each other through the open ActivityPub standard.',
+    'about.c1.t': 'Connected to the world',
+    'about.c1.p': 'Follow and talk with people on Mastodon, Pleroma, Misskey and more from your Bassam account, as if it were one network.',
+    'about.c2.t': 'No company in control',
+    'about.c2.p': 'No targeted ads, no selling your data. A community-run network built on free software.',
+    'about.c3.t': 'Everything you need',
+    'about.c3.p': 'Posts with media and polls, seven kinds of reactions, private and group messages, groups and pages, and short videos.',
+    'about.c4.t': 'Arabic first',
+    'about.c4.p': 'An interface built for Arabic and right-to-left writing, and an Arabic-speaking community.',
+    'hs.title': 'Built on HybridSocial',
+    'hs.sub': '<a href="https://github.com/qfiber/hybridsocial"><b>HybridSocial</b></a> is a free, decentralized social platform, licensed under AGPL-3.0, that runs the Bassam server. It is designed for communities, organizations and individuals who want control over their social experience.',
+    'hs.f1': 'Full federation with Mastodon, Pleroma, Akkoma, Misskey and others.',
+    'hs.f2': 'Public and private groups, pages for organizations, lists, bookmarks and scheduled posts.',
+    'hs.f3': 'Chronological and “For You” feeds, full-text search and trending hashtags.',
+    'hs.f4': 'Security: two-factor auth, security keys, granular moderator roles and anti-spam protection.',
+    'hs.f5': 'Account migration between servers and full data export.',
+    'hs.tech': 'Technology',
+    'hs.upstream': 'Original project:',
+    'hs.tm': 'HybridSocial and its logo belong to their owners. This page only introduces it and does not represent it.',
+    'dl.title': 'Download',
+    'dl.sub': 'Free and open source. It asks for no permissions on your device, and links outside Bassam open in your browser.',
+    'dl.linux': 'GNU/Linux',
+    'dl.suggested': 'Suggested',
+    'dl.linux.hint': 'Pick your distribution’s package. x86_64 for most PCs, ARM64 for Raspberry Pi 4/5 and similar boards.',
+    'dl.deb': 'Debian / Ubuntu / Mint',
+    'dl.deb2': 'Debian / Ubuntu',
+    'dl.rpm': 'Fedora / openSUSE',
+    'dl.rpm2': 'Fedora',
+    'dl.appimage': 'Any distribution',
+    'dl.cmd': 'Install from a terminal in your downloads folder:',
+    'dl.gnome': 'On GNOME, the <a href="https://extensions.gnome.org/extension/615/appindicator-support/">AppIndicator</a> extension is needed for the tray icon.',
+    'dl.android': 'Android',
+    'dl.android.hint': 'Android 7 or newer. Works with Chrome, Firefox, Brave or any browser that supports Custom Tabs.',
+    'dl.apk': 'Bassam app',
+    'dl.old': '<b>Had the old version 0.1?</b> Uninstall it first, then install the new one. The signing key changed, so Android won’t update over it.',
+    'dl.unknown': 'Android may ask you to allow installs from unknown sources for the browser you downloaded with.',
+    'dl.verify': 'To check the files, download',
+    'dl.verify2': 'and run',
+    'dl.all': 'All releases and notes',
+    'footer': '<b>Unofficial Bassam app</b>, developed by <a href="https://github.com/SalehGNUTUX">SalehGNUTUX</a>, source code under the MIT license.<br>Not made by the HybridSocial project or its developers. Names and logos belong to their owners.',
+    'footer.src': 'Source'
+  };
+  var AR = {};
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    AR[el.getAttribute('data-i18n')] = el.innerHTML;
+  });
+  var arTitle = document.title;
+  var arThemeTitle = document.getElementById('theme-btn').title;
+
+  function setLang(l) {
+    var dict = l === 'en' ? EN : AR;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (dict[k] != null) el.innerHTML = dict[k];
+    });
+    root.lang = l;
+    root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.title = l === 'en' ? 'Bassam unofficial app — free Arabic fediverse social network' : arTitle;
+    document.getElementById('theme-btn').title = l === 'en' ? EN.theme : arThemeTitle;
+    document.getElementById('lang-label').textContent = l === 'en' ? 'ع' : 'EN';
+    localStorage.setItem('bassam-lang', l);
+  }
+  setLang(root.lang === 'en' ? 'en' : 'ar');
+  document.getElementById('lang-btn').addEventListener('click', function () {
+    setLang(root.lang === 'en' ? 'ar' : 'en');
+  });
+
+  // ── الوضع الفاتح والداكن ──
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    localStorage.setItem('bassam-theme', t);
+  });
+
+  // ── المنصّة المقترحة لجهاز الزائر ──
+  document.getElementById(/Android/i.test(navigator.userAgent) ? 'plat-android' : 'plat-linux')
+    .classList.add('suggested');
+
+  // ── روابط التنزيل من آخر إصدار على GitHub (تتحدّث وحدها مع كلّ إصدار) ──
+  var fallback = 'https://github.com/' + REPO + '/releases/latest';
+  var links = document.querySelectorAll('[data-asset]');
+  links.forEach(function (a) { a.href = fallback; });
+  function size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'; }
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rel) {
+      document.getElementById('ver').textContent = rel.tag_name;
+      links.forEach(function (a) {
+        var re = new RegExp(a.getAttribute('data-asset'));
+        var asset = (rel.assets || []).find(function (x) { return re.test(x.name); });
+        if (!asset) return;
+        a.href = asset.browser_download_url;
+        a.title = asset.name;
+        var meta = a.querySelector('.meta');
+        if (meta) meta.textContent = size(asset.size);
+      });
+    })
+    .catch(function () { /* تبقى الروابط إلى صفحة آخر إصدار */ });
+})();
+</script>
+</body>
+</html>

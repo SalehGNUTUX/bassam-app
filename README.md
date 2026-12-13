@@ -8,6 +8,11 @@
 
 Bassam is a free Arabic social network on the fediverse. This repository holds the GNU/Linux desktop app and the Android app.
 
+**الموقع / Website:** https://salehgnutux.github.io/bassam-app/
+
+> تطبيق غير رسمي: ليس صادراً عن مشروع [HybridSocial](https://github.com/qfiber/hybridsocial) ولا عن مطوّريه.
+> Unofficial app — not made by the HybridSocial project or its developers.
+
 </div>
 
 ## التنزيل
@@ -41,6 +46,7 @@ Bassam is a free Arabic social network on the fediverse. This repository holds t
 
 ```
 desktop/   تطبيق سطح المكتب (Tauri 2 + Rust)
+site/      موقع التعريف (GitHub Pages)
 android/   تطبيق أندرويد (Trusted Web Activity)
 VERSION    رقم الإصدار الوحيد للمشروع كلّه
 ```
