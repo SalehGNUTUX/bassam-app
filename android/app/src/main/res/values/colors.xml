@@ -6,5 +6,5 @@
     <color name="navigationColor">#FFFFFF</color>
     <color name="navigationColorDark">#121212</color>
     <color name="backgroundColor">#FFFFFF</color>
-    <color name="iconBackground">#FFFFFF</color>
+    <color name="iconBackground">#00000000</color>
 </resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Bassam</string>
+    <string name="launcherName">Bassam</string>
+    <string name="shortcutHome">Home</string>
+    <string name="shortcutNotifications">Notifications</string>
+    <string name="shortcutMessages">Messages</string>
+    <string name="shortcutUpdates">Check for updates</string>
+
+    <string name="updateAvailable">Bassam %1$s is available</string>
+    <string name="updateCurrent">Installed version: %1$s</string>
+    <string name="updateNow">Update now</string>
+    <string name="later">Later</string>
+    <string name="skipVersion">Skip this version</string>
+    <string name="downloading">Downloading Bassam %1$s…</string>
+    <string name="allowInstall">Allow Bassam to install updates, then choose “Check for updates” from the icon menu.</string>
+    <string name="confirmInstall">Confirm the install in Android’s window…</string>
+    <string name="installCancelled">Update cancelled</string>
+    <string name="updateFailed">Update failed</string>
+    <string name="errChecksum">The download doesn’t match its checksum, so it wasn’t installed. Please try again.</string>
+    <string name="errSignature">The file isn’t signed with Bassam’s key, so it wasn’t installed.</string>
+    <string name="errNotNewer">The file isn’t newer than the installed version.</string>
+    <string name="errNetwork">Couldn’t reach the update server. Check your connection and try later.</string>
+    <string name="checking">Checking for updates…</string>
+    <string name="upToDate">You have the latest version</string>
+    <string name="checkFailed">Check failed</string>
+    <string name="autoOff">Turn off automatic checks</string>
+    <string name="autoOn">Turn on automatic checks</string>
+    <string name="autoIsOff">Automatic update checks are off</string>
+    <string name="autoIsOn">Automatic update checks are on</string>
+    <string name="crashTitle">Bassam stopped last time</string>
+    <string name="crashIntro">Help fix it: send these details to the developer. They contain none of your data or account.</string>
+    <string name="crashShare">Share</string>
+    <string name="crashCopy">Copy</string>
+    <string name="copied">Details copied</string>
+</resources>

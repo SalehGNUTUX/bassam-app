@@ -3,6 +3,9 @@
 
     <!-- إشعارات الموقع تُمرَّر عبر المتصفّح (Notification Delegation)، وتحتاج هذا الإذن منذ أندرويد 13 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- للتحديث من داخل التطبيق فقط: التحقق من إصدارات GitHub وتنزيل APK ثم طلب تثبيته -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent>
@@ -16,11 +19,13 @@
     </queries>
 
     <application
+        android:name=".BassamApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/appName"
         android:supportsRtl="true"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:theme="@style/Theme.Bassam">
 
         <meta-data
@@ -28,7 +33,7 @@
             android:resource="@string/assetStatements" />
 
         <activity
-            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:name=".BassamLauncherActivity"
             android:exported="true"
             android:label="@string/launcherName"
             android:theme="@style/Theme.Bassam.Launcher">
@@ -71,6 +76,30 @@
         </activity>
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
+
+        <!-- «إعدادات الموقع» (البيانات والإذونات): تفعّله المكتبة بعد أوّل تشغيل وتضيف له اختصاراً.
+             غيابه من هنا كان يوقف التطبيق فور فتحه في الإصدار 2.0.0. -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="${launchUrl}" />
+        </activity>
+
+        <!-- يطلب إذن الإشعارات (أندرويد 13+) نيابةً عن الموقع؛ يجب التصريح به، وإلّا توقّف التطبيق حين يطلبه المتصفّح -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Bassam.Launcher" />
+
+        <!-- التحقق اليدوي من التحديثات (اختصار في قائمة الأيقونة) -->
+        <activity
+            android:name=".UpdateActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Bassam.Launcher" />
 
         <activity
             android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"

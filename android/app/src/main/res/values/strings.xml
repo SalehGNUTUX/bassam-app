@@ -5,6 +5,34 @@
     <string name="shortcutHome">الرئيسية</string>
     <string name="shortcutNotifications">الإشعارات</string>
     <string name="shortcutMessages">الرسائل</string>
+    <string name="shortcutUpdates">التحقق من التحديثات</string>
+
+    <string name="updateAvailable">تحديث بسّام %1$s متاح</string>
+    <string name="updateCurrent">الإصدار المثبّت: %1$s</string>
+    <string name="updateNow">تحديث الآن</string>
+    <string name="later">لاحقاً</string>
+    <string name="skipVersion">تخطّي هذا الإصدار</string>
+    <string name="downloading">تنزيل بسّام %1$s…</string>
+    <string name="allowInstall">اسمح لبسّام بتثبيت التحديثات، ثم اختر «التحقق من التحديثات» من قائمة الأيقونة.</string>
+    <string name="confirmInstall">أكّد التثبيت في نافذة أندرويد…</string>
+    <string name="installCancelled">أُلغي التحديث</string>
+    <string name="updateFailed">تعذّر التحديث</string>
+    <string name="errChecksum">الملف المنزَّل لا يطابق مجموع التحقق، فلم يُثبَّت. حاول مرّة أخرى.</string>
+    <string name="errSignature">الملف ليس موقّعاً بمفتاح بسّام، فلم يُثبَّت.</string>
+    <string name="errNotNewer">الملف ليس أحدث من الإصدار المثبّت.</string>
+    <string name="errNetwork">تعذّر الاتصال بخادم التحديثات. تحقّق من الإنترنت وحاول لاحقاً.</string>
+    <string name="checking">جارٍ التحقق من التحديثات…</string>
+    <string name="upToDate">لديك أحدث إصدار</string>
+    <string name="checkFailed">تعذّر التحقق</string>
+    <string name="autoOff">إيقاف التحقق التلقائي</string>
+    <string name="autoOn">تشغيل التحقق التلقائي</string>
+    <string name="autoIsOff">أُوقف التحقق التلقائي من التحديثات</string>
+    <string name="autoIsOn">شُغّل التحقق التلقائي من التحديثات</string>
+    <string name="crashTitle">توقّف بسّام في المرّة السابقة</string>
+    <string name="crashIntro">ساعدنا على إصلاح العطل: أرسل هذه التفاصيل إلى المطوّر. لا تحتوي على بياناتك أو حسابك.</string>
+    <string name="crashShare">مشاركة</string>
+    <string name="crashCopy">نسخ</string>
+    <string name="copied">نُسخت التفاصيل</string>
     <!-- يربط التطبيق بالموقع؛ ويكتمل الربط حين ينشر الموقع /.well-known/assetlinks.json ببصمة مفتاح التوقيع -->
     <string name="assetStatements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://bassam.social\"}}]</string>
 </resources>
