@@ -98,4 +98,6 @@ git commit -am "2.0.1" && git tag v2.0.1 && git push --follow-tags
 
 ## الترخيص
 
-[MIT](LICENSE)
+رخصة غنو العمومية، الإصدار 3 — [GNU GPLv3](LICENSE).
+
+وخادم بسّام يعمل على [HybridSocial](https://github.com/qfiber/hybridsocial) المرخّص بـ GNU AGPLv3.
